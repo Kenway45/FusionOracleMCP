@@ -27,5 +27,7 @@ ENV PORT=8000
 
 EXPOSE 8000
 
-# Run the server
-CMD ["python", "mcp_server.py"]
+# Production start: uvicorn directly imports the ASGI app (mcp_server:app).
+# --host 0.0.0.0 is required for Render/OCI to detect the open port.
+# $PORT is injected by Render at runtime (defaults to 8000 if not set).
+CMD ["sh", "-c", "uvicorn mcp_server:app --host 0.0.0.0 --port ${PORT:-8000}"]

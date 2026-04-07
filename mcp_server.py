@@ -212,15 +212,18 @@ async def execute_fusion_request(method: str, path: str, params: str = "{}", bod
             "error": f"Failed to execute request: {str(e)}"
         })
 
+# Expose the ASGI app for production uvicorn usage (cloud/Docker).
+# uvicorn imports this directly via: uvicorn mcp_server:app --host 0.0.0.0 --port $PORT
+# This completely bypasses FastMCP's internal runner so we have 100% control over binding.
+app = mcp.sse_app()
+
 if __name__ == "__main__":
-    # Support both local Claude Desktop (stdio) and Remote Cloudflare (SSE)
-    if os.getenv("MCP_TRANSPORT") == "sse":
-        port = os.getenv("PORT", "8000")
-        os.environ["FASTMCP_HOST"] = "0.0.0.0"
-        os.environ["FASTMCP_PORT"] = port
-        logger.info(f"Starting MCP Server over SSE on port {port}")
-        # The library does not accept host/port directly in .run(), 
-        # it natively checks the FASTMCP_ environment variables under the hood.
-        mcp.run(transport="sse")
-    else:
+    # Local Claude Desktop: use stdio transport (no network needed)
+    if os.getenv("MCP_TRANSPORT") != "sse":
         mcp.run()
+    else:
+        # Fallback: run via uvicorn programmatically if called directly in SSE mode
+        import uvicorn
+        port = int(os.getenv("PORT", "8000"))
+        logger.info(f"Starting MCP Server over SSE on 0.0.0.0:{port}")
+        uvicorn.run(app, host="0.0.0.0", port=port)
