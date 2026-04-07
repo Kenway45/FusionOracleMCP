@@ -29,8 +29,8 @@ else:
 logger = logging.getLogger(__name__)
 
 # Initialize FastMCP app
-# host and port must be passed to the constructor for external cloud access over SSE
-mcp = FastMCP("Oracle Fusion MCP Server", host="0.0.0.0", port=int(os.getenv("PORT", "8000")))
+# Do not pass host/port directly to constructor to avoid TypeError in certain SDK versions
+mcp = FastMCP("Oracle Fusion MCP Server")
 
 # Configuration for Oracle Fusion instance
 # Pull the instance URL from environment for cloud deployments, fallback to default
@@ -215,10 +215,12 @@ async def execute_fusion_request(method: str, path: str, params: str = "{}", bod
 if __name__ == "__main__":
     # Support both local Claude Desktop (stdio) and Remote Cloudflare (SSE)
     if os.getenv("MCP_TRANSPORT") == "sse":
-        port = int(os.getenv("PORT", 8000))
+        port = os.getenv("PORT", "8000")
+        os.environ["FASTMCP_HOST"] = "0.0.0.0"
+        os.environ["FASTMCP_PORT"] = port
         logger.info(f"Starting MCP Server over SSE on port {port}")
         # The library does not accept host/port directly in .run(), 
-        # it natively checks the PORT environment variable under the hood.
+        # it natively checks the FASTMCP_ environment variables under the hood.
         mcp.run(transport="sse")
     else:
         mcp.run()
