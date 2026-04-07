@@ -1,0 +1,9 @@
+*.csv
+!oracle_endpoints*.csv
+mcp_server.log
+mcp_server.pid
+.git
+.env
+__pycache__
+*.pyc
+.DS_Store
