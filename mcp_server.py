@@ -29,7 +29,8 @@ else:
 logger = logging.getLogger(__name__)
 
 # Initialize FastMCP app
-mcp = FastMCP("Oracle Fusion MCP Server")
+# host and port must be passed to the constructor for external cloud access over SSE
+mcp = FastMCP("Oracle Fusion MCP Server", host="0.0.0.0", port=int(os.getenv("PORT", "8000")))
 
 # Configuration for Oracle Fusion instance
 # Pull the instance URL from environment for cloud deployments, fallback to default
