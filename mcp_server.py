@@ -216,6 +216,8 @@ if __name__ == "__main__":
     if os.getenv("MCP_TRANSPORT") == "sse":
         port = int(os.getenv("PORT", 8000))
         logger.info(f"Starting MCP Server over SSE on port {port}")
-        mcp.run(transport="sse", host="0.0.0.0", port=port)
+        # The library does not accept host/port directly in .run(), 
+        # it natively checks the PORT environment variable under the hood.
+        mcp.run(transport="sse")
     else:
         mcp.run()
